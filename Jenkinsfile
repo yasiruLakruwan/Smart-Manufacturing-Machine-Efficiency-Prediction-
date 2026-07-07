@@ -1,20 +1,32 @@
 pipeline {
     agent any
+    environmet{
+        DOCKER_HUB_REPO="yasiruy/gitops-project"
+        DOCKER_HUB_CREDENTIALS="gitops-dockerhub-token"
+    }
     stages {
         stage('Checkout Github') {
             steps {
                 echo 'Checking out code from GitHub...'
-		checkout scmGit(branches: [[name: '*/main']], extensions: [], userRemoteConfigs: [[credentialsId: 'github-token', url: 			        'https://github.com/yasiruLakruwan/Smart-Manufacturing-Machine-Efficiency-Prediction-.git']])
+		        checkout scmGit(branches: [[name: '*/main']], extensions: [], userRemoteConfigs: [[credentialsId: 'github-token', url: 			        'https://github.com/yasiruLakruwan/Smart-Manufacturing-Machine-Efficiency-Prediction-.git']])
 		    }
         }        
         stage('Build Docker Image') {
             steps {
-                echo 'Building Docker image...'
+                script{
+                    echo 'Building Docker Image...'
+                    dockerImage = docker.build("${DOCKER_HUB_REPO}:latest")
+                }
             }
         }
         stage('Push Image to DockerHub') {
             steps {
-                echo 'Pushing Docker image to DockerHub...'
+                script{
+                    echo 'Pushing Docker image to DockerHub...'
+                    docker.withRegistry('https://registry.hub.docker.com' , "${DOCKER_HUB_CREDENTIALS}"){
+                        dockerImage.push('latest')
+                    }
+                }
             }
         }
         stage('Install Kubectl & ArgoCD CLI') {
