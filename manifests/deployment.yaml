@@ -8,9 +8,9 @@ spec:
   selector:
     matchLabels: 
       app: mlops-app
-  templates:
+  template:
     metadata:
-      lables: 
+      labels: 
         app: mlops-app
     spec:
       containers:
