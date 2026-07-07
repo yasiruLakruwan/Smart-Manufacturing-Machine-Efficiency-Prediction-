@@ -1,6 +1,6 @@
 pipeline {
     agent any
-    environmet{
+    environment{
         DOCKER_HUB_REPO="yasiruy/gitops-project"
         DOCKER_HUB_CREDENTIALS="gitops-dockerhub-token"
     }
